@@ -17,7 +17,7 @@ name: Badwater Market refresh
 on:
   schedule:
     - cron: "3-59/10 0-6,12-23 * * *"  # minutes 3, 13, 23...: off the round minutes, where GitHub drops the most timed runs.
-      # Hours are UTC: no runs 07:00 to 12:00, which is midnight to 5 am Arizona time (no daylight saving there).
+      # Hours are UTC: no runs 07:00 to 12:00, the quiet hours overnight.
   workflow_dispatch:
     inputs:
       force:
