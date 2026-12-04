@@ -11,11 +11,17 @@
 //
 // Sheet: "Cinder Emails" (Drive) — columns Timestamp | Email | Source
 // Site posts: { email, source: location.pathname }
+// /wow posts: { search, clicked, source: 'badwater' } -> sheet "Badwater Searches" (Timestamp | Search | Clicked AHledger)
 // ============================================================
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
+
+    // The Badwater Market page (/wow) notes searches that found nothing: { search, clicked, source: 'badwater' }
+    if (data.search && data.source === 'badwater') {
+      return logSearch_(data);
+    }
     var email = (data.email || '').toString().trim();
     var source = (data.source || '').toString().trim();
 
@@ -85,6 +91,29 @@ function ensureSourceHeader_(sheet) {
   if (b.toLowerCase() !== 'email') {
     sheet.getRange(1, 2).setValue('Email').setFontWeight('bold');
   }
+}
+
+/** One row per missed search in the sheet "Badwater Searches": Timestamp | Search | Clicked AHledger. Nothing about who searched. */
+function logSearch_(data) {
+  var text = data.search.toString().trim().toLowerCase().slice(0, 60);
+  if (text.length < 3) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ success: false, error: 'Too short' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var name = 'Badwater Searches';
+  var files = DriveApp.getFilesByName(name);
+  var ss = files.hasNext() ? SpreadsheetApp.open(files.next()) : SpreadsheetApp.create(name);
+  var sheet = ss.getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Timestamp', 'Search', 'Clicked AHledger']);
+    sheet.getRange('A1:C1').setFontWeight('bold');
+  }
+  // as text, so a search starting with = or + is never read as a formula
+  sheet.appendRow([new Date().toISOString(), "'" + text, data.clicked ? 'yes' : '']);
+  return ContentService
+    .createTextOutput(JSON.stringify({ success: true }))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 // Handle CORS preflight (GET requests)
