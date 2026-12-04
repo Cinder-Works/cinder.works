@@ -16,7 +16,8 @@ name: Badwater Market refresh
 
 on:
   schedule:
-    - cron: "3-59/10 * * * *"  # minutes 3, 13, 23...: off the round minutes, where GitHub drops the most timed runs
+    - cron: "3-59/10 0-6,12-23 * * *"  # minutes 3, 13, 23...: off the round minutes, where GitHub drops the most timed runs.
+      # Hours are UTC: no runs 07:00 to 12:00, which is midnight to 5 am Arizona time (no daylight saving there).
   workflow_dispatch:
     inputs:
       force:
@@ -34,7 +35,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       TZ: America/Phoenix  # the page's dates (Darkmoon Faire, launch day) are local days there
     steps:
